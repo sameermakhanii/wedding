@@ -12,6 +12,26 @@
   </head>
   <body>
     <div class="opening" id="opening" aria-label="Open invitation">
+      <div class="fanfare fanfare-left" aria-hidden="true">
+        <svg viewBox="0 0 112 90">
+          <path d="M10 38h38l40-24v62L48 52H10z" fill="#f4bd50" stroke="#925019" stroke-width="3" stroke-linejoin="round" />
+          <path d="M88 14v62M10 38v14M48 34v22M28 34v-9h9v9m-9 29v-7h9v7" fill="none" stroke="#9e571b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M5 38h8v14H5z" fill="#ffe2a0" stroke="#925019" stroke-width="2" />
+          <circle cx="32.5" cy="21" r="3" fill="#ffe7ad" />
+          <circle cx="32.5" cy="61" r="3" fill="#ffe7ad" />
+        </svg>
+        <span class="fanfare-note note-one">♪</span><span class="fanfare-note note-two">♫</span>
+      </div>
+      <div class="fanfare fanfare-right" aria-hidden="true">
+        <svg viewBox="0 0 112 90">
+          <path d="M10 38h38l40-24v62L48 52H10z" fill="#f4bd50" stroke="#925019" stroke-width="3" stroke-linejoin="round" />
+          <path d="M88 14v62M10 38v14M48 34v22M28 34v-9h9v9m-9 29v-7h9v7" fill="none" stroke="#9e571b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M5 38h8v14H5z" fill="#ffe2a0" stroke="#925019" stroke-width="2" />
+          <circle cx="32.5" cy="21" r="3" fill="#ffe7ad" />
+          <circle cx="32.5" cy="61" r="3" fill="#ffe7ad" />
+        </svg>
+        <span class="fanfare-note note-one">♪</span><span class="fanfare-note note-two">♫</span>
+      </div>
       <div class="opening-card">
         <div class="opening-border">
           <span class="flourish">✦</span>
@@ -128,28 +148,6 @@
         </div>
       </section>
 
-      <section class="section rsvp-section">
-        <span class="section-mark">♥</span>
-        <h2>RSVP</h2>
-        <form id="rsvpForm">
-          <label>Full name *<input name="name" type="text" placeholder="Your full name" required /></label>
-          <label>Will you attend? *
-            <select name="attendance" required>
-              <option value="" selected disabled>Select…</option>
-              <option>Joyfully accept</option>
-              <option>Regretfully decline</option>
-            </select>
-          </label>
-          <label>Number of guests
-            <select name="guests">
-              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
-            </select>
-          </label>
-          <label>Message for Arsalan (optional)<textarea name="message" placeholder="Write your wishes…"></textarea></label>
-          <button class="button button-filled" type="submit">Send RSVP</button>
-          <p class="form-status" id="formStatus"></p>
-        </form>
-      </section>
     </main>
 
     <footer>

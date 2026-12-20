@@ -1,12 +1,17 @@
 const opening = document.getElementById("opening");
 const openButton = document.getElementById("openInvitation");
+const hero = document.querySelector(".hero");
 const music = document.getElementById("music");
 const musicToggle = document.getElementById("musicToggle");
 
 openButton.addEventListener("click", () => {
-  opening.classList.add("hidden");
+  opening.classList.add("is-opening");
+  hero.classList.add("is-entering");
   music.play().catch(() => {});
-  setTimeout(() => opening.remove(), 850);
+  setTimeout(() => {
+    opening.classList.add("hidden");
+    setTimeout(() => opening.remove(), 850);
+  }, 1350);
 });
 
 musicToggle.addEventListener("click", () => {
@@ -16,8 +21,10 @@ musicToggle.addEventListener("click", () => {
 });
 
 const canvas = document.getElementById("scratchCanvas");
-const ctx = canvas.getContext("2d");
-let scratching = false;
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+let activePointerId = null;
+let lastScratchPoint = null;
+let scratchCheckScheduled = false;
 
 function sizeCanvas() {
   const rect = canvas.getBoundingClientRect();
@@ -36,17 +43,65 @@ sizeCanvas();
 window.addEventListener("resize", sizeCanvas);
 
 function scratch(event) {
-  if (!scratching) return;
+  if (canvas.dataset.revealed) return;
+  event.preventDefault();
   const rect = canvas.getBoundingClientRect();
-  const point = event.touches ? event.touches[0] : event;
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  ctx.lineWidth = 52;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.arc(point.clientX - rect.left, point.clientY - rect.top, 26, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(lastScratchPoint ? lastScratchPoint.x : x, lastScratchPoint ? lastScratchPoint.y : y);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  lastScratchPoint = { x, y };
+  if (!scratchCheckScheduled) {
+    scratchCheckScheduled = true;
+    requestAnimationFrame(checkScratchProgress);
+  }
 }
-canvas.addEventListener("pointerdown", () => scratching = true);
-canvas.addEventListener("pointerup", () => scratching = false);
-canvas.addEventListener("pointerleave", () => scratching = false);
-canvas.addEventListener("pointermove", scratch);
+
+function checkScratchProgress() {
+  scratchCheckScheduled = false;
+  if (canvas.dataset.revealed) return;
+
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let transparent = 0;
+  let samples = 0;
+  for (let i = 3; i < pixels.length; i += 64) {
+    samples++;
+    if (pixels[i] === 0) transparent++;
+  }
+
+  if (transparent / samples >= 0.48) {
+    canvas.dataset.revealed = "true";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.closest(".scratch-wrap").classList.add("is-revealed");
+  }
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary) return;
+  event.preventDefault();
+  activePointerId = event.pointerId;
+  lastScratchPoint = null;
+  canvas.setPointerCapture(event.pointerId);
+  scratch(event);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (event.pointerId === activePointerId) scratch(event);
+});
+function stopScratching(event) {
+  if (event.pointerId === activePointerId) {
+    event.preventDefault();
+    activePointerId = null;
+    lastScratchPoint = null;
+  }
+}
+canvas.addEventListener("pointerup", stopScratching);
+canvas.addEventListener("pointercancel", stopScratching);
+canvas.addEventListener("lostpointercapture", stopScratching);
 
 const eventDate = new Date("2026-11-22T21:00:00+05:00").getTime();
 function updateCountdown() {
@@ -80,13 +135,6 @@ document.getElementById("downloadCalendar").addEventListener("click", () => {
   link.download = "arsalan-pithi.ics";
   link.click();
   URL.revokeObjectURL(link.href);
-});
-
-document.getElementById("rsvpForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const status = document.getElementById("formStatus");
-  status.textContent = "Thank you! Your RSVP has been recorded.";
-  event.currentTarget.reset();
 });
 
 document.getElementById("shareButton").addEventListener("click", async () => {
