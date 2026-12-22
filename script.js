@@ -42,7 +42,7 @@ function addMarigoldFallback(error) {
   return null;
 }
 
-function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onFlowerTap, onStarTap) {
+function createInteractiveThali(THREE, petalGeometry, petalMaterial, onFlowerTap, onStarTap) {
   const stage = document.getElementById("pithiThali");
   const canvas = document.getElementById("thaliCanvas");
 
@@ -61,7 +61,7 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
     });
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-180, 180, 180, -180, 0.1, 1200);
-    camera.position.set(0, 185, 600);
+    camera.position.set(0, 430, 550);
     const controls = new THREE.OrbitControls(camera, canvas);
     controls.target.set(0, 0, 0);
     controls.enableDamping = true;
@@ -71,13 +71,13 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
     controls.zoomSpeed = 0.8;
     controls.panSpeed = 0.65;
     controls.minPolarAngle = 0.25;
-    controls.maxPolarAngle = 1.38;
+    controls.maxPolarAngle = 1.42;
     controls.minZoom = 0.9;
     controls.maxZoom = 1.65;
     controls.update();
 
-    scene.add(new THREE.AmbientLight(0xfff0c8, 1.35));
-    const light = new THREE.DirectionalLight(0xffcf5a, 2.1);
+    scene.add(new THREE.AmbientLight(0xfff0c8, 0.62));
+    const light = new THREE.DirectionalLight(0xffcf5a, 0.95);
     light.position.set(-100, 180, 260);
     scene.add(light);
 
@@ -85,9 +85,9 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
     const plateMaterial = new THREE.MeshStandardMaterial({
       color: 0xd49a2b,
       roughness: 0.36,
-      metalness: 0.66,
-      emissive: 0x9a5d00,
-      emissiveIntensity: 0.04
+      metalness: 0.12,
+      emissive: 0x7d4a08,
+      emissiveIntensity: 0.035
     });
     const plate = new THREE.Mesh(
       new THREE.CylinderGeometry(plateRadius, plateRadius - 6, 13, 64),
@@ -98,31 +98,87 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
 
     const plateCenter = new THREE.Mesh(
       new THREE.CircleGeometry(plateRadius - 13, 64),
-      new THREE.MeshStandardMaterial({ color: 0xffdf75, roughness: 0.54, metalness: 0.28 })
+      new THREE.MeshStandardMaterial({ color: 0xffd846, roughness: 0.58, metalness: 0.18 })
     );
     plateCenter.position.z = 7;
     scene.add(plateCenter);
 
+    const pearlMaterial = new THREE.MeshStandardMaterial({
+      color: 0xfff7dc,
+      emissive: 0xffe9ad,
+      emissiveIntensity: 0.12,
+      roughness: 0.28
+    });
+    const dotRings = [
+      [18, 8], [38, 14], [58, 20], [88, 30], [108, 36], [132, 44]
+    ];
+    const dotCount = dotRings.reduce((total, [, count]) => total + count, 0);
+    const plateDots = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(1.7, 8, 6),
+      pearlMaterial,
+      dotCount
+    );
+    const dotTransform = new THREE.Object3D();
+    let dotIndex = 0;
+    dotRings.forEach(([radius, count], ringIndex) => {
+      for (let dot = 0; dot < count; dot++) {
+        const angle = (dot / count) * Math.PI * 2 + ringIndex * 0.11;
+        dotTransform.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 10.1);
+        dotTransform.scale.setScalar(0.82 + ((dot + ringIndex) % 3) * 0.12);
+        dotTransform.updateMatrix();
+        plateDots.setMatrixAt(dotIndex++, dotTransform.matrix);
+      }
+    });
+    plateDots.instanceMatrix.needsUpdate = true;
+    scene.add(plateDots);
+
     const rimMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffe189,
-      roughness: 0.28,
-      metalness: 0.72,
-      emissive: 0xffa900,
+      color: 0xffd46b,
+      roughness: 0.32,
+      metalness: 0.12,
+      emissive: 0xb97608,
       emissiveIntensity: 0.06
     });
-    [plateRadius - 8, plateRadius - 31].forEach((radius, index) => {
+    const pearlRimMaterial = new THREE.MeshStandardMaterial({
+      color: 0xfff1bc,
+      roughness: 0.3,
+      metalness: 0.18
+    });
+    [
+      [plateRadius - 8, 5, rimMaterial],
+      [plateRadius - 16, 1.8, pearlRimMaterial],
+      [plateRadius - 25, 2.8, rimMaterial],
+      [82, 1.5, pearlRimMaterial]
+    ].forEach(([radius, thickness, material]) => {
       const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, index === 0 ? 5 : 2, 8, 64),
-        rimMaterial
+        new THREE.TorusGeometry(radius, thickness, 8, 64),
+        material
       );
       rim.position.z = 8;
       scene.add(rim);
     });
+    const centerMedallion = new THREE.Mesh(
+      new THREE.CircleGeometry(25, 40),
+      new THREE.MeshStandardMaterial({ color: 0xf6b92c, roughness: 0.38, metalness: 0.35 })
+    );
+    centerMedallion.position.z = 11;
+    scene.add(centerMedallion);
+    const medallionRim = new THREE.Mesh(
+      new THREE.TorusGeometry(25, 2.2, 8, 48),
+      pearlRimMaterial
+    );
+    medallionRim.position.z = 12;
+    scene.add(medallionRim);
 
     const flowerPositions = [
-      [0, 94], [83, 65], [126, 0], [83, -65],
-      [0, -94], [-83, -65], [-126, 0], [-83, 65]
+      [0, 116], [82, 82], [116, 0], [82, -82],
+      [0, -116], [-82, -82], [-116, 0], [-82, 82]
     ];
+    const innerFlowerPositions = Array.from({ length: 8 }, (_, index) => {
+      const angle = Math.PI / 8 + index * Math.PI / 4;
+      return [Math.cos(angle) * 68, Math.sin(angle) * 68];
+    });
+    flowerPositions.push(...innerFlowerPositions);
     const petalsPerFlower = 5;
     const flowerButtons = Array.from(document.querySelectorAll(".thali-flower"));
     const starButton = document.querySelector(".thali-star-button");
@@ -132,19 +188,27 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
       flowerPositions.length * petalsPerFlower
     );
     const transform = new THREE.Object3D();
+    const flowerPetalColors = [0xe3adff, 0xd18dff, 0xffb3d2, 0xffe6a3];
     flowerPositions.forEach(([x, y], flowerIndex) => {
       for (let petalIndex = 0; petalIndex < petalsPerFlower; petalIndex++) {
-        transform.position.set(x, y, 14);
+        const petalAngle = petalIndex * (Math.PI * 2 / petalsPerFlower);
+        const flowerSize = flowerIndex < 8 ? 5 : 3.8;
+        transform.position.set(
+          x + Math.cos(petalAngle) * flowerSize,
+          y + Math.sin(petalAngle) * flowerSize,
+          14
+        );
         transform.rotation.set(
           petalIndex % 2 ? 0.08 : -0.08,
           0.08,
-          petalIndex * (Math.PI * 2 / petalsPerFlower)
+          petalAngle - Math.PI / 2
         );
-        transform.scale.set(1.4, 1.4, 1);
+        const petalScale = flowerIndex < 8 ? 1.5 : 1.15;
+        transform.scale.set(petalScale, petalScale, 1);
         transform.updateMatrix();
         const instance = flowerIndex * petalsPerFlower + petalIndex;
         flowerPetals.setMatrixAt(instance, transform.matrix);
-        flowerPetals.setColorAt(instance, new THREE.Color(colors[(flowerIndex + petalIndex) % colors.length]));
+        flowerPetals.setColorAt(instance, new THREE.Color(flowerPetalColors[flowerIndex % flowerPetalColors.length]));
       }
     });
     flowerPetals.instanceMatrix.needsUpdate = true;
@@ -162,14 +226,36 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
         })
       );
       center.position.set(x, y, 18);
-      center.scale.set(1, 1, 0.7);
+      const size = index < 8 ? 1 : 0.76;
+      center.scale.set(size, size, size * 0.7);
+      center.userData.baseScale = size;
       center.userData.flowerIndex = index;
       scene.add(center);
       return center;
     });
+    const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x4d9a45, roughness: 0.72 });
+    const flowerLeaves = new THREE.InstancedMesh(
+      petalGeometry,
+      leafMaterial,
+      flowerPositions.length * 2
+    );
+    flowerPositions.forEach(([x, y], flowerIndex) => {
+      for (let leaf = 0; leaf < 2; leaf++) {
+        const side = leaf === 0 ? -1 : 1;
+        transform.position.set(x + side * 6, y - 2, 12.5);
+        transform.rotation.set(0, 0, side * 1.15);
+        transform.scale.set(flowerIndex < 8 ? 0.58 : 0.46, flowerIndex < 8 ? 0.58 : 0.46, 1);
+        transform.updateMatrix();
+        flowerLeaves.setMatrixAt(flowerIndex * 2 + leaf, transform.matrix);
+        flowerLeaves.setColorAt(flowerIndex * 2 + leaf, new THREE.Color(0x4d9a45));
+      }
+    });
+    flowerLeaves.instanceMatrix.needsUpdate = true;
+    flowerLeaves.instanceColor.needsUpdate = true;
+    scene.add(flowerLeaves);
     const flowerHitTargets = flowerPositions.map(([x, y], index) => {
       const target = new THREE.Mesh(
-        new THREE.SphereGeometry(21, 10, 8),
+        new THREE.SphereGeometry(index < 8 ? 19 : 14, 10, 8),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
       );
       target.position.set(x, y, 23);
@@ -251,9 +337,11 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
       if (!hit) return;
 
       if (hit.object === flowerPetals) {
-        onFlowerTap(Math.floor(hit.instanceId / petalsPerFlower), event.clientX, event.clientY);
+        const flowerIndex = Math.floor(hit.instanceId / petalsPerFlower);
+        onFlowerTap(flowerIndex % flowerButtons.length, event.clientX, event.clientY, flowerIndex);
       } else if (hit.object.userData.flowerIndex !== undefined) {
-        onFlowerTap(hit.object.userData.flowerIndex, event.clientX, event.clientY);
+        const flowerIndex = hit.object.userData.flowerIndex;
+        onFlowerTap(flowerIndex % flowerButtons.length, event.clientX, event.clientY, flowerIndex);
       } else if (hit.object.userData.starIndex !== undefined) {
         onStarTap(hit.object.userData.starIndex, event.clientX, event.clientY);
       }
@@ -312,7 +400,12 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
         const remaining = Math.max(0, (center.userData.glowUntil - now) / 1000);
         const pulse = remaining * (0.7 + Math.sin(now / 70) * 0.3);
         center.material.emissiveIntensity = pulse * 1.3;
-        center.scale.set(1 + pulse * 0.42, 1 + pulse * 0.42, 0.7 + pulse * 0.22);
+        const baseScale = center.userData.baseScale;
+        center.scale.set(
+          baseScale * (1 + pulse * 0.42),
+          baseScale * (1 + pulse * 0.42),
+          baseScale * (0.7 + pulse * 0.22)
+        );
       });
       stars.forEach((star) => {
         const remaining = Math.max(0, (star.userData.glowUntil - now) / 1200);
@@ -373,11 +466,382 @@ function createInteractiveThali(THREE, petalGeometry, petalMaterial, colors, onF
   }
 }
 
+function createInteractiveDancer(THREE, onTap) {
+  const canvas = document.getElementById("dancerCanvas");
+  if (!THREE.OrbitControls) {
+    console.warn("OrbitControls did not load; the dancer will use the illustrated fallback.");
+    return null;
+  }
+
+  try {
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: false,
+      powerPreference: "low-power"
+    });
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-120, 120, 120, -120, 0.1, 1000);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    camera.position.set(0, 24, 440);
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.target.set(0, 24, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.09;
+    controls.enablePan = true;
+    controls.rotateSpeed = 0.8;
+    controls.zoomSpeed = 0.85;
+    controls.panSpeed = 0.7;
+    controls.minPolarAngle = 0.45;
+    controls.maxPolarAngle = 2.45;
+    controls.minZoom = 0.85;
+    controls.maxZoom = 1.7;
+    controls.update();
+
+    scene.add(new THREE.AmbientLight(0xfff0cc, 1.05));
+    const keyLight = new THREE.DirectionalLight(0xffd26a, 1.45);
+    keyLight.position.set(-100, 180, 300);
+    scene.add(keyLight);
+
+    const dancer = new THREE.Group();
+    const dancerBody = new THREE.Group();
+    dancer.add(dancerBody);
+    scene.add(dancer);
+    const interactiveMeshes = [];
+    const materials = {
+      kurta: new THREE.MeshStandardMaterial({ color: 0xffc932, roughness: 0.7 }),
+      vest: new THREE.MeshStandardMaterial({ color: 0xd9a13a, roughness: 0.56, metalness: 0.08 }),
+      trim: new THREE.MeshStandardMaterial({ color: 0xffe6a1, roughness: 0.4, metalness: 0.18 }),
+      skin: new THREE.MeshStandardMaterial({ color: 0xc7835a, roughness: 0.8 }),
+      hair: new THREE.MeshStandardMaterial({ color: 0x3c281f, roughness: 0.84 }),
+      trousers: new THREE.MeshStandardMaterial({ color: 0x34804a, roughness: 0.78 }),
+      shoes: new THREE.MeshStandardMaterial({ color: 0x70451f, roughness: 0.76 }),
+      eyes: new THREE.MeshStandardMaterial({ color: 0x34251e, roughness: 0.72 }),
+      cheek: new THREE.MeshStandardMaterial({ color: 0xe8757b, roughness: 0.66 })
+    };
+
+    const addPart = (parent, geometry, material, position, part, scale) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(position[0], position[1], position[2]);
+      if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
+      mesh.userData.dancerPart = part;
+      parent.add(mesh);
+      interactiveMeshes.push(mesh);
+      return mesh;
+    };
+    const addSphere = (parent, radius, position, material, part, scale) => (
+      addPart(parent, new THREE.SphereGeometry(radius, 12, 10), material, position, part, scale)
+    );
+    const addCylinder = (parent, top, bottom, height, position, material, part, segments) => (
+      addPart(
+        parent,
+        new THREE.CylinderGeometry(top, bottom, height, segments || 10),
+        material,
+        position,
+        part
+      )
+    );
+
+    addCylinder(dancerBody, 27, 35, 76, [0, 19, 0], materials.kurta, "kurta", 12);
+    addCylinder(dancerBody, 7, 7, 12, [0, 63, 0], materials.skin, "face", 10);
+    addSphere(dancerBody, 24, [0, 92, 0], materials.skin, "face", [0.94, 1.06, 0.88]);
+    addSphere(dancerBody, 25, [0, 109, -3], materials.hair, "hair", [1.04, 0.52, 0.9]);
+    addSphere(dancerBody, 10, [0, 123, -3], materials.hair, "hair", [0.9, 0.55, 0.78]);
+    [-1, 1].forEach((side) => {
+      addSphere(dancerBody, 4.5, [side * 22, 91, 0], materials.skin, "face");
+      addSphere(dancerBody, 2.2, [side * 8, 94, 21], materials.eyes, "face");
+      addSphere(dancerBody, 0.9, [side * 8, 94, 23], materials.trim, "face");
+      addSphere(dancerBody, 3.2, [side * 14, 84, 19], materials.cheek, "face", [1, 0.62, 0.55]);
+    });
+
+    const smileCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-7, 84, 20),
+      new THREE.Vector3(-4, 80.5, 23),
+      new THREE.Vector3(0, 79.5, 24),
+      new THREE.Vector3(4, 80.5, 23),
+      new THREE.Vector3(7, 84, 20)
+    ]);
+    addPart(
+      dancerBody,
+      new THREE.TubeGeometry(smileCurve, 12, 1.3, 6, false),
+      materials.eyes,
+      [0, 0, 0],
+      "face"
+    );
+
+    const makeVestPanel = (points) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(points[0][0], points[0][1]);
+      points.slice(1).forEach(([x, y]) => shape.lineTo(x, y));
+      shape.closePath();
+      const panel = addPart(
+        dancerBody,
+        new THREE.ShapeGeometry(shape),
+        materials.vest,
+        [0, 0, 28],
+        "waistcoat"
+      );
+      panel.material.side = THREE.DoubleSide;
+    };
+    makeVestPanel([[-31, 51], [-7, 55], [-4, 18], [-10, -18], [-34, -13], [-31, 23]]);
+    makeVestPanel([[31, 51], [7, 55], [4, 18], [10, -18], [34, -13], [31, 23]]);
+
+    const embroideryColors = [
+      new THREE.MeshStandardMaterial({ color: 0xe84d88, roughness: 0.55 }),
+      new THREE.MeshStandardMaterial({ color: 0x9b68c9, roughness: 0.55 }),
+      new THREE.MeshStandardMaterial({ color: 0xffdc62, roughness: 0.5 })
+    ];
+    const embroideryCenter = new THREE.MeshStandardMaterial({ color: 0x9e5e28, roughness: 0.6 });
+    const embroideryLeaf = new THREE.MeshStandardMaterial({ color: 0x4a9a4c, roughness: 0.7 });
+    for (let row = 0; row < 3; row++) {
+      [-1, 1].forEach((side, panelIndex) => {
+        const x = side * (panelIndex === 0 ? 20 : 19);
+        const y = 42 - row * 22;
+        const flowerColor = embroideryColors[(row + panelIndex) % embroideryColors.length];
+        for (let petal = 0; petal < 5; petal++) {
+          const angle = petal * Math.PI * 2 / 5;
+          addSphere(
+            dancerBody,
+            2.6,
+            [x + Math.cos(angle) * 3.1, y + Math.sin(angle) * 3.1, 31],
+            flowerColor,
+            "waistcoat",
+            [0.82, 1.12, 0.6]
+          );
+        }
+        addSphere(dancerBody, 1.8, [x, y, 33], embroideryCenter, "waistcoat");
+        addSphere(dancerBody, 2.1, [x - 5, y - 5, 30], embroideryLeaf, "waistcoat", [1.7, 0.58, 0.5]);
+        addSphere(dancerBody, 2.1, [x + 5, y - 5, 30], embroideryLeaf, "waistcoat", [1.7, 0.58, 0.5]);
+      });
+    }
+
+    addCylinder(dancerBody, 31, 31, 5, [0, -17, 0], materials.trim, "waistcoat", 12);
+    for (let button = 0; button < 4; button++) {
+      addSphere(dancerBody, 1.8, [0, 38 - button * 15, 31], materials.trim, "waistcoat");
+    }
+
+    const arms = [-1, 1].map((side) => {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 29, 51, 0);
+      dancerBody.add(shoulder);
+      addCylinder(shoulder, 7, 9, 36, [0, 18, 0], materials.kurta, "sleeve", 10);
+      addSphere(shoulder, 7.5, [0, 36, 0], materials.kurta, "sleeve");
+      const elbow = new THREE.Group();
+      elbow.position.set(0, 35, 0);
+      shoulder.add(elbow);
+      addSphere(elbow, 6.3, [0, 0, 0], materials.kurta, "sleeve");
+      addCylinder(elbow, 5.5, 6.5, 30, [0, 14, 0], materials.kurta, "sleeve", 9);
+      addSphere(elbow, 5.2, [0, 30, 0], materials.skin, "hand");
+      for (let finger = -1; finger <= 1; finger++) {
+        const fingerShape = new THREE.Group();
+        fingerShape.position.set(finger * 2.4, 32, 0);
+        elbow.add(fingerShape);
+        addCylinder(fingerShape, 1.2, 1.6, 8, [0, 4, 0], materials.skin, "hand", 7);
+        addSphere(fingerShape, 1.3, [0, 8, 0], materials.skin, "hand");
+      }
+      return { shoulder, elbow, side };
+    });
+
+    const legs = [-1, 1].map((side) => {
+      const leg = new THREE.Group();
+      leg.position.set(side * 12, -20, 0);
+      dancerBody.add(leg);
+      addCylinder(leg, 8, 7, 40, [0, -19, 0], materials.trousers, "trousers", 9);
+      addPart(
+        leg,
+        new THREE.BoxGeometry(17, 8, 22),
+        materials.shoes,
+        [side * 2, -42, 6],
+        "shoes"
+      );
+      return leg;
+    });
+
+    const sparkleGroup = new THREE.Group();
+    dancer.add(sparkleGroup);
+    sparkleGroup.visible = false;
+    const sparkleGeometry = (() => {
+      const shape = new THREE.Shape();
+      for (let point = 0; point < 10; point++) {
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const radius = point % 2 === 0 ? 7 : 3.2;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        if (point === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      return new THREE.ShapeGeometry(shape, 1);
+    })();
+    const sparkleMaterials = [
+      new THREE.MeshStandardMaterial({ color: 0xffdd59, emissive: 0xffb300, emissiveIntensity: 0.55, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({ color: 0xff8bbb, emissive: 0xff4c94, emissiveIntensity: 0.4, side: THREE.DoubleSide })
+    ];
+    const sparkles = Array.from({ length: 7 }, (_, index) => {
+      const angle = index * Math.PI * 2 / 7;
+      const sparkle = new THREE.Mesh(sparkleGeometry, sparkleMaterials[index % 2]);
+      sparkle.position.set(Math.cos(angle) * 55, 46 + Math.sin(angle) * 68, 34);
+      sparkle.scale.setScalar(index % 2 ? 0.65 : 0.9);
+      sparkleGroup.add(sparkle);
+      return sparkle;
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerGesture = null;
+    let celebrationUntil = 0;
+    let glowingMaterial = null;
+    let originalEmissive = null;
+    let originalEmissiveIntensity = 0;
+    let animationFrame = null;
+    let visible = false;
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const width = Math.max(1, bounds.width);
+      const height = Math.max(1, bounds.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+      renderer.setSize(width, height, false);
+      const halfHeight = 120;
+      const halfWidth = halfHeight * width / height;
+      camera.left = -halfWidth;
+      camera.right = halfWidth;
+      camera.top = halfHeight;
+      camera.bottom = -halfHeight;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    };
+
+    const raycastDancer = (event) => {
+      const bounds = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+      pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObjects(interactiveMeshes, false)[0];
+      if (!hit) return;
+
+      celebrationUntil = performance.now() + 2300;
+      sparkleGroup.visible = true;
+      if (glowingMaterial && originalEmissive) {
+        glowingMaterial.emissive.copy(originalEmissive);
+        glowingMaterial.emissiveIntensity = originalEmissiveIntensity;
+      }
+      glowingMaterial = hit.object.material;
+      originalEmissive = glowingMaterial.emissive.clone();
+      originalEmissiveIntensity = glowingMaterial.emissiveIntensity;
+      glowingMaterial.emissive.set(0xffcc48);
+      glowingMaterial.emissiveIntensity = 0.45;
+      onTap(event.clientX, event.clientY, hit.object.userData.dancerPart);
+      startRendering();
+    };
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary) {
+        pointerGesture = null;
+        return;
+      }
+      pointerGesture = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        moved: false
+      };
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!pointerGesture || event.pointerId !== pointerGesture.pointerId) return;
+      if (Math.hypot(event.clientX - pointerGesture.x, event.clientY - pointerGesture.y) > 8) {
+        pointerGesture.moved = true;
+      }
+    });
+    canvas.addEventListener("pointerup", (event) => {
+      if (!pointerGesture || event.pointerId !== pointerGesture.pointerId) return;
+      if (!pointerGesture.moved) raycastDancer(event);
+      pointerGesture = null;
+    });
+    canvas.addEventListener("pointercancel", () => { pointerGesture = null; });
+
+    const renderFrame = (now) => {
+      animationFrame = null;
+      if (!visible || document.hidden) return;
+      controls.update();
+      const dancing = now < celebrationUntil;
+      const party = dancing ? 1 : 0;
+      dancer.position.y = Math.sin(now / 170) * 2.4 + (dancing ? Math.sin(now / 75) * 5 : 0);
+      dancer.rotation.y = Math.sin(now / 620) * 0.1 + (dancing ? Math.sin(now / 90) * 0.22 : 0);
+      dancerBody.rotation.z = Math.sin(now / 410) * 0.045;
+      arms.forEach(({ shoulder, elbow, side }) => {
+        shoulder.rotation.z = -side * (0.72 + Math.sin(now / 250 + side) * (0.15 + party * 0.2));
+        shoulder.rotation.x = Math.sin(now / 320 + side) * (0.08 + party * 0.16);
+        elbow.rotation.z = side * (0.12 + Math.sin(now / 190 + side) * (0.18 + party * 0.18));
+      });
+      legs[0].rotation.z = Math.sin(now / 240 + 1) * (0.12 + party * 0.13);
+      legs[1].rotation.z = Math.sin(now / 240 + 2.5) * (0.12 + party * 0.13);
+      if (glowingMaterial) {
+        if (dancing) {
+          glowingMaterial.emissiveIntensity = 0.32 + Math.sin(now / 55) * 0.18;
+        } else if (originalEmissive) {
+          glowingMaterial.emissive.copy(originalEmissive);
+          glowingMaterial.emissiveIntensity = originalEmissiveIntensity;
+          glowingMaterial = null;
+          originalEmissive = null;
+        }
+      }
+      sparkleGroup.visible = dancing;
+      sparkles.forEach((sparkle, index) => {
+        sparkle.rotation.z = now / 450 * (index % 2 ? -1 : 1);
+        sparkle.scale.setScalar((index % 2 ? 0.65 : 0.9) * (1 + Math.sin(now / 90 + index) * 0.16));
+      });
+      renderer.render(scene, camera);
+      if (!prefersReducedMotion || dancing) {
+        animationFrame = window.requestAnimationFrame(renderFrame);
+      }
+    };
+    const startRendering = () => {
+      if (!visible || document.hidden || animationFrame !== null) return;
+      if (prefersReducedMotion && performance.now() >= celebrationUntil) {
+        renderer.render(scene, camera);
+        return;
+      }
+      animationFrame = window.requestAnimationFrame(renderFrame);
+    };
+    const stopRendering = () => {
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    };
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) startRendering();
+        else stopRendering();
+      }, { rootMargin: "50px" })
+      : null;
+
+    if (observer) observer.observe(canvas);
+    else visible = true;
+    controls.addEventListener("change", () => {
+      if (!visible || prefersReducedMotion) renderer.render(scene, camera);
+    });
+    window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopRendering();
+      else startRendering();
+    });
+    document.body.classList.add("has-interactive-dancer");
+    resize();
+    if (!observer) startRendering();
+    return true;
+  } catch (error) {
+    console.warn("The 3D dancer could not start; using the illustrated dancer instead.", error);
+    document.body.classList.remove("has-interactive-dancer");
+    canvas.style.display = "none";
+    return null;
+  }
+}
+
 let marigoldEffects = null;
 
 function createMarigoldEffects() {
   const canvas = document.getElementById("marigoldCanvas");
-  const portrait = document.querySelector(".festive-portrait");
 
   if (!window.THREE) {
     return addMarigoldFallback(new Error("The Three.js library did not load."));
@@ -457,81 +921,10 @@ function createMarigoldEffects() {
       THREE,
       petalGeometry,
       petalMaterial,
-      marigoldColors,
-      (index, x, y) => selectThaliFlower(index, x, y),
+      (index, x, y, flowerIndex) => selectThaliFlower(index, x, y, flowerIndex),
       (index, x, y) => selectThaliStar(index, x, y)
     );
-
-    const dancer = new THREE.Group();
-    const dancerBody = new THREE.Group();
-    dancer.add(dancerBody);
-    scene.add(dancer);
-
-    const makeMaterial = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness });
-    const kurtaMaterial = makeMaterial(0xffcf3c, 0.72);
-    const vestMaterial = makeMaterial(0xb72d69, 0.56);
-    const vestTrimMaterial = makeMaterial(0xf4d16e, 0.48);
-    const skinMaterial = makeMaterial(0xb9784e, 0.78);
-    const hairMaterial = makeMaterial(0x3c291f, 0.84);
-    const trouserMaterial = makeMaterial(0x287a4a, 0.82);
-    const shoeMaterial = makeMaterial(0x68401f, 0.76);
-
-    const addSphere = (parent, radius, position, material, scale = [1, 1, 1]) => {
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 14, 10), material);
-      sphere.position.set(position[0], position[1], position[2]);
-      sphere.scale.set(scale[0], scale[1], scale[2]);
-      parent.add(sphere);
-      return sphere;
-    };
-    const addCylinder = (parent, top, bottom, height, position, material, segments = 10) => {
-      const cylinder = new THREE.Mesh(
-        new THREE.CylinderGeometry(top, bottom, height, segments),
-        material
-      );
-      cylinder.position.set(position[0], position[1], position[2]);
-      parent.add(cylinder);
-      return cylinder;
-    };
-
-    addCylinder(dancerBody, 14, 21, 42, [0, -8, 0], kurtaMaterial, 12);
-    addCylinder(dancerBody, 5, 5, 8, [0, 17, 0], skinMaterial);
-    addSphere(dancerBody, 15, [0, 37, 0], skinMaterial, [0.92, 1.02, 0.9]);
-    addSphere(dancerBody, 15.4, [0, 43, -1], hairMaterial, [1, 0.55, 0.9]);
-
-    const makeVestPanel = (points) => {
-      const shape = new THREE.Shape();
-      shape.moveTo(points[0][0], points[0][1]);
-      points.slice(1).forEach(([x, y]) => shape.lineTo(x, y));
-      shape.closePath();
-      const panel = new THREE.Mesh(new THREE.ShapeGeometry(shape), vestMaterial);
-      panel.position.z = 17;
-      dancerBody.add(panel);
-    };
-    makeVestPanel([[-15, 11], [-3, 10], [-1, -28], [-20, -23], [-18, 1]]);
-    makeVestPanel([[15, 11], [3, 10], [1, -28], [20, -23], [18, 1]]);
-    addCylinder(dancerBody, 18, 21, 4, [0, -25, 0], vestTrimMaterial, 12);
-
-    for (let index = 0; index < 4; index++) {
-      addSphere(dancerBody, 1.8, [index % 2 ? 10 : -10, 5 - index * 7, 18], vestTrimMaterial, [1, 1, 0.55]);
-    }
-
-    const arms = [-1, 1].map((side) => {
-      const arm = new THREE.Group();
-      arm.position.set(side * 18, 7, 0);
-      dancerBody.add(arm);
-      addCylinder(arm, 5.5, 7, 22, [0, -11, 0], kurtaMaterial, 9);
-      addSphere(arm, 4.5, [0, -23, 0], skinMaterial);
-      return arm;
-    });
-
-    const legs = [-1, 1].map((side) => {
-      const leg = new THREE.Group();
-      leg.position.set(side * 9, -27, 0);
-      dancerBody.add(leg);
-      addCylinder(leg, 6, 7, 22, [0, -11, 0], trouserMaterial, 9);
-      addSphere(leg, 5, [0, -22, 3], shoeMaterial, [1.35, 0.55, 1]);
-      return leg;
-    });
+    createInteractiveDancer(THREE, selectDancer);
 
     const resize = () => {
       const width = window.innerWidth;
@@ -544,26 +937,6 @@ function createMarigoldEffects() {
       camera.bottom = -height / 2;
       camera.updateProjectionMatrix();
       if (reducedMotion) renderer.render(scene, camera);
-    };
-
-    const updateDancerPosition = (now) => {
-      const bounds = portrait.getBoundingClientRect();
-      const inView = bounds.bottom > 0 && bounds.top < window.innerHeight;
-      dancer.visible = inView;
-      if (!inView) return;
-
-      const centerX = bounds.left + bounds.width / 2;
-      const centerY = bounds.top + bounds.height / 2;
-      const bounce = Math.sin(now / 170) * 3;
-      dancer.position.set(centerX - window.innerWidth / 2, window.innerHeight / 2 - centerY + bounce, 48);
-      dancer.scale.setScalar(bounds.width / 90);
-      dancerBody.rotation.z = Math.sin(now / 360) * 0.1;
-      arms[0].rotation.z = -0.84 + Math.sin(now / 260) * 0.3;
-      arms[1].rotation.z = 0.84 + Math.sin(now / 260 + 1.5) * 0.3;
-      arms[0].rotation.x = Math.sin(now / 320) * 0.18;
-      arms[1].rotation.x = Math.sin(now / 320 + 1.5) * 0.18;
-      legs[0].rotation.z = Math.sin(now / 250 + 1) * 0.24;
-      legs[1].rotation.z = Math.sin(now / 250 + 2.5) * 0.24;
     };
 
     let animationFrame = null;
@@ -591,7 +964,6 @@ function createMarigoldEffects() {
         floatingPetals.setMatrixAt(index, transform.matrix);
       });
       floatingPetals.instanceMatrix.needsUpdate = true;
-      updateDancerPosition(now);
       renderer.render(scene, camera);
       animationFrame = window.requestAnimationFrame(renderFrame);
     };
@@ -605,7 +977,6 @@ function createMarigoldEffects() {
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", startAnimation);
     resize();
-    updateDancerPosition(performance.now());
     renderer.render(scene, camera);
     document.body.classList.add("has-threejs");
     startAnimation();
@@ -654,7 +1025,7 @@ const flowerBlessings = [
   "May your new journey be full of color."
 ];
 
-function selectThaliFlower(index, clientX, clientY) {
+function selectThaliFlower(index, clientX, clientY, flowerIndex) {
   const button = flowerButtons[index];
   if (!button) return;
 
@@ -672,11 +1043,16 @@ function selectThaliFlower(index, clientX, clientY) {
   const x = clientX === undefined ? bounds.left + bounds.width / 2 : clientX;
   const y = clientY === undefined ? bounds.top + bounds.height / 2 : clientY;
   if (marigoldEffects) {
-    marigoldEffects.glowFlower(index);
+    marigoldEffects.glowFlower(flowerIndex === undefined ? index : flowerIndex);
     marigoldEffects.burstAt(x, y);
   } else {
     releaseCelebration();
   }
+}
+
+function selectDancer(clientX, clientY) {
+  releaseCelebration();
+  if (marigoldEffects) marigoldEffects.burstAt(clientX, clientY);
 }
 
 function selectThaliStar(index, clientX, clientY) {

@@ -365,7 +365,38 @@ body {
   filter: drop-shadow(0 7px 5px rgba(82, 50, 20, .14));
   transition: opacity .25s ease;
 }
-.has-threejs .festive-portrait { opacity: 0; }
+.dancer-canvas {
+  position: absolute;
+  z-index: 4;
+  bottom: -2px;
+  left: 50%;
+  display: none;
+  width: 176px;
+  height: 214px;
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+}
+.dancer-canvas:active { cursor: grabbing; }
+.has-interactive-dancer .dancer-canvas { display: block; }
+.has-interactive-dancer .festive-portrait { opacity: 0; pointer-events: none; }
+.dancer-controls-hint {
+  position: absolute;
+  z-index: 4;
+  bottom: 200px;
+  left: 50%;
+  margin: 0;
+  padding: 5px 9px;
+  border: 1px solid rgba(206, 156, 62, .2);
+  border-radius: 999px;
+  background: rgba(255, 252, 228, .8);
+  color: #966124;
+  font-size: 10px;
+  letter-spacing: .2px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
 @keyframes dance { from { rotate: -4deg; } to { rotate: 4deg; } }
 .diya {
   position: absolute;
@@ -854,6 +885,8 @@ footer button { margin-top: 18px; border: 1px solid rgba(255,255,255,.8); border
   .fanfare-left { left: 2%; }
   .fanfare-right { right: 2%; }
   .hero { min-height: 94vh; }
+  .dancer-canvas { width: 144px; height: 184px; }
+  .dancer-controls-hint { font-size: 9px; }
   .hero::before, .hero::after { width: 28px; opacity: .8; }
   .drape { width: 62px; height: 28%; }
   .garland { font-size: 17px; }
