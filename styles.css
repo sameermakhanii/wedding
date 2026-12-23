@@ -40,16 +40,16 @@ body {
 .three-unavailable #marigoldFallback { display: block; }
 .marigold-fallback-petal {
   position: absolute;
-  bottom: -30px;
+  top: -30px;
   width: 13px;
   height: 21px;
   border-radius: 100% 0 100% 0;
   background: linear-gradient(145deg, #ffe16b, #ec9413);
   box-shadow: 0 2px 6px rgba(153, 89, 11, .2);
-  animation: fallbackPetalRise var(--duration) var(--delay) linear infinite;
+  animation: fallbackPetalFall var(--duration) var(--delay) linear infinite;
 }
-@keyframes fallbackPetalRise {
-  to { transform: translate3d(var(--drift), -115vh, 0) rotate(440deg); }
+@keyframes fallbackPetalFall {
+  to { transform: translate3d(var(--drift), 115vh, 0) rotate(440deg); }
 }
 
 .opening {
@@ -846,19 +846,19 @@ body {
 .celebration-particles { position: fixed; z-index: 120; inset: 0; overflow: hidden; pointer-events: none; }
 .celebration-particles span {
   position: absolute;
-  bottom: -35px;
+  top: -35px;
   color: var(--pink);
   font-size: var(--size);
   text-shadow: 0 2px 8px rgba(196,133,30,.35);
-  animation: floatUp var(--duration) var(--delay) ease-out forwards;
+  animation: petalFall var(--duration) var(--delay) ease-in forwards;
 }
 .celebration-particles span:nth-child(3n) { color: var(--orange); }
 .celebration-particles span:nth-child(3n + 1) { color: var(--purple); }
 .celebration-particles span:nth-child(3n + 2) { color: var(--green); }
-@keyframes floatUp {
+@keyframes petalFall {
   0% { opacity: 0; transform: translate3d(0,0,0) rotate(0) scale(.5); }
   12% { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(var(--drift),-115vh,0) rotate(360deg) scale(1.15); }
+  100% { opacity: 0; transform: translate3d(var(--drift),115vh,0) rotate(360deg) scale(1.15); }
 }
 
 footer {

@@ -896,10 +896,10 @@ function createMarigoldEffects() {
     }));
     const transform = new THREE.Object3D();
 
-    function resetPetal(petal, startAtBottom) {
+    function resetPetal(petal, startAtTop) {
       petal.x = (Math.random() - 0.5) * window.innerWidth;
-      petal.y = startAtBottom
-        ? -window.innerHeight / 2 - Math.random() * 60
+      petal.y = startAtTop
+        ? window.innerHeight / 2 + Math.random() * 60
         : (Math.random() - 0.5) * window.innerHeight;
       petal.z = 12 + Math.random() * 36;
       petal.speed = 0.18 + Math.random() * 0.38;
@@ -948,10 +948,10 @@ function createMarigoldEffects() {
       lastFrameTime = now;
 
       floatingState.forEach((petal, index) => {
-        petal.y += petal.speed * delta;
+        petal.y -= petal.speed * delta;
         petal.x += (petal.drift + Math.sin(now / 1500 + petal.phase) * 0.16) * delta;
         petal.rotation += petal.spin * delta;
-        if (petal.y > window.innerHeight / 2 + 40) resetPetal(petal, true);
+        if (petal.y < -window.innerHeight / 2 - 40) resetPetal(petal, true);
 
         transform.position.set(petal.x, petal.y, petal.z);
         transform.rotation.set(
